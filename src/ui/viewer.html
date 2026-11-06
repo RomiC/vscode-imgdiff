@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src {{cspSource}}; script-src 'nonce-{{nonce}}';"
+    />
+    <link rel="stylesheet" href="{{styleUri}}" />
+    <title>ImgDiff</title>
+  </head>
+  <body class="image-diff" data-default-mode="{{defaultMode}}">
+    <header class="image-diff__toolbar">
+      <div class="image-diff__mode-switch" role="group" aria-label="Comparison mode">
+        <button
+          class="image-diff__button image-diff__mode-button image-diff__mode-button--active"
+          data-mode="side-by-side"
+          aria-pressed="true"
+        >
+          Side-by-side
+        </button>
+        <button class="image-diff__button image-diff__mode-button" data-mode="blend" aria-pressed="false">Blend</button>
+        <button class="image-diff__button image-diff__mode-button" data-mode="split" aria-pressed="false">Split</button>
+        <button class="image-diff__button image-diff__mode-button" data-mode="pixel-diff" aria-pressed="false">
+          Pixel-diff
+        </button>
+      </div>
+      <div class="image-diff__tools">
+        <button class="image-diff__button" id="zoom-out" aria-label="Zoom out">−</button>
+        <button class="image-diff__button image-diff__zoom-level" id="actual-size" title="Actual size">100%</button>
+        <button class="image-diff__button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button class="image-diff__button" id="fit">Fit</button>
+        <button class="image-diff__button" id="refresh" title="Re-read both images and recompute the diff">
+          Refresh
+        </button>
+      </div>
+    </header>
+    <div class="image-diff__blend-control" id="blend-control" hidden>
+      <span class="image-diff__blend-label">Before</span>
+      <input
+        class="image-diff__blend-slider"
+        id="blend"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="Blend before and after"
+      />
+      <span class="image-diff__blend-label">After</span>
+    </div>
+    <main class="image-diff__viewer" id="viewer" data-mode="side-by-side" aria-label="Image comparison">
+      <div class="image-diff__layout image-diff__layout--side-by-side" id="side-by-side-layout">
+        <section class="image-diff__pane image-diff__pane--before" id="before-pane" aria-label="Before image">
+          <div class="image-diff__caption" id="before-label">Before</div>
+          <div class="image-diff__viewport" tabindex="0" aria-label="Before image: scroll to zoom, drag to pan">
+            <div class="image-diff__stage">
+              <img class="image-diff__layer" id="before-image" alt="Before" draggable="false" />
+            </div>
+          </div>
+        </section>
+        <section class="image-diff__pane image-diff__pane--after" id="after-pane" aria-label="After image">
+          <div class="image-diff__caption" id="after-label">After</div>
+          <div class="image-diff__viewport" tabindex="0" aria-label="After image: scroll to zoom, drag to pan">
+            <div class="image-diff__stage">
+              <img class="image-diff__layer" id="after-image" alt="After" draggable="false" />
+            </div>
+          </div>
+        </section>
+      </div>
+      <section
+        class="image-diff__pane image-diff__pane--combined image-diff__layout image-diff__layout--inactive"
+        id="combined-pane"
+        aria-label="Combined image"
+        aria-hidden="true"
+        inert
+      >
+        <div class="image-diff__caption" id="combined-label">Before / After</div>
+        <div class="image-diff__viewport" tabindex="0" aria-label="Comparison: scroll to zoom, drag to pan">
+          <div
+            class="image-diff__mode-layout image-diff__mode-layout--inactive"
+            id="blend-layout"
+            aria-hidden="true"
+            inert
+          >
+            <div class="image-diff__stage">
+              <canvas class="image-diff__layer" id="blend-canvas" aria-label="Blended before and after"></canvas>
+            </div>
+          </div>
+          <div
+            class="image-diff__mode-layout image-diff__mode-layout--inactive"
+            id="split-layout"
+            aria-hidden="true"
+            inert
+          >
+            <div class="image-diff__stage">
+              <img class="image-diff__layer" id="combined-before" alt="Before" draggable="false" />
+              <img class="image-diff__layer" id="combined-after" alt="After" draggable="false" />
+            </div>
+            <div
+              class="image-diff__split-handle"
+              id="split-handle"
+              role="slider"
+              tabindex="0"
+              aria-label="Split position"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="50"
+              aria-orientation="horizontal"
+            ></div>
+          </div>
+          <div
+            class="image-diff__mode-layout image-diff__mode-layout--inactive"
+            id="pixel-diff-layout"
+            aria-hidden="true"
+            inert
+          >
+            <div class="image-diff__stage" id="combined-stage">
+              <img class="image-diff__layer" id="diff-image" alt="Changed pixels" draggable="false" hidden />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="image-diff__footer">
+      <span class="image-diff__status" id="status" role="status" aria-live="polite">Loading images…</span>
+      <span class="image-diff__hint" id="hint">Scroll to zoom · Drag to pan · Double-click to fit</span>
+    </footer>
+    <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
+  </body>
+</html>

@@ -1,0 +1,271 @@
+:root {
+  color-scheme: light dark;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+  font-weight: var(--vscode-font-weight, normal);
+  color: var(--vscode-editor-foreground, CanvasText);
+  background: var(--vscode-editor-background, Canvas);
+  --divider: var(--vscode-panel-border, var(--vscode-contrastBorder, transparent));
+  --checker-base: var(--vscode-editor-background, Canvas);
+  --checker-alt: color-mix(in srgb, var(--vscode-editor-foreground, CanvasText) 12%, var(--checker-base));
+}
+body.vscode-light {
+  color-scheme: light;
+}
+body.vscode-dark,
+body.vscode-high-contrast {
+  color-scheme: dark;
+}
+body.vscode-high-contrast-light {
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+.image-diff {
+  --image-diff-gutter: var(--vscode-spacing-size80, 8px);
+  --image-diff-control-radius: var(--vscode-cornerRadius-small, 4px);
+  --image-diff-button-padding-block: var(--vscode-spacing-size40, 4px);
+  --image-diff-button-padding-inline: var(--vscode-spacing-size80, 8px);
+  --image-diff-sash-size: var(--vscode-sash-size, 4px);
+  --image-diff-sash-hover-size: var(--vscode-sash-hover-size, 4px);
+  --image-diff-sash-active: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder, transparent));
+  --image-diff-separator: var(
+    --vscode-panel-border,
+    var(--vscode-editorGroup-border, var(--vscode-contrastBorder, transparent))
+  );
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.image-diff__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: var(--vscode-spacing-size80, 8px) var(--vscode-spacing-size160, 16px);
+  align-items: center;
+  padding: var(--vscode-spacing-size80, 8px) var(--image-diff-gutter);
+}
+.image-diff__button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+  color: var(--vscode-foreground, CanvasText);
+  background: transparent;
+  border-radius: var(--image-diff-control-radius);
+  padding: var(--image-diff-button-padding-block) var(--image-diff-button-padding-inline);
+}
+.image-diff__button:hover {
+  background: var(--vscode-toolbar-hoverBackground, ButtonFace);
+}
+.image-diff__button:focus-visible,
+.image-diff__viewport:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: -2px;
+}
+.image-diff__split-handle:focus-visible {
+  outline: none;
+}
+.image-diff__mode-switch {
+  display: inline-flex;
+  grid-column: 2;
+  justify-self: center;
+  background: var(--vscode-editorWidget-background, ButtonFace);
+  border: 1px solid var(--vscode-widget-border, var(--vscode-contrastBorder, transparent));
+  border-radius: var(--image-diff-control-radius);
+  overflow: hidden;
+}
+.image-diff__mode-button--active {
+  color: var(--vscode-button-foreground, HighlightText);
+  background: var(--vscode-button-background, Highlight);
+  border-color: var(--vscode-contrastActiveBorder, transparent);
+}
+.image-diff__mode-button--active:hover {
+  background: var(--vscode-button-hoverBackground, Highlight);
+}
+.image-diff__tools {
+  display: flex;
+  grid-column: 3;
+  justify-self: end;
+  align-items: center;
+  gap: var(--vscode-spacing-size40, 4px);
+}
+.image-diff__zoom-level {
+  font-variant-numeric: tabular-nums;
+  min-width: 65px;
+}
+.image-diff__blend-control {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--vscode-spacing-size80, 8px);
+  padding: 0 var(--image-diff-gutter) var(--vscode-spacing-size80, 8px);
+  color: var(--vscode-descriptionForeground, CanvasText);
+}
+.image-diff__blend-slider {
+  width: min(400px, 65vw);
+  accent-color: var(--vscode-focusBorder, Highlight);
+  cursor: pointer;
+}
+.image-diff__blend-slider:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: var(--vscode-spacing-size20, 2px);
+}
+.image-diff__viewer {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border-block: 1px solid var(--divider);
+}
+.image-diff__layout {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+.image-diff__layout--side-by-side {
+  display: flex;
+}
+.image-diff__layout--inactive,
+.image-diff__mode-layout--inactive {
+  visibility: hidden;
+  pointer-events: none;
+}
+.image-diff__mode-layout {
+  position: absolute;
+  inset: 0;
+}
+.image-diff__pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.image-diff__pane--before {
+  border-right: 1px solid var(--divider);
+}
+.image-diff__caption {
+  padding: var(--vscode-spacing-size80, 8px) var(--image-diff-gutter);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--divider);
+  color: var(--vscode-descriptionForeground, CanvasText);
+}
+.image-diff__viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.image-diff__viewport--dragging {
+  cursor: grabbing;
+}
+.image-diff--resizing,
+.image-diff--resizing * {
+  cursor: col-resize !important;
+}
+.image-diff__stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 0;
+  width: 0;
+  height: 0;
+}
+.image-diff__viewer[data-mode='pixel-diff'] .image-diff__stage {
+  background-color: var(--checker-base);
+  background-image: conic-gradient(
+    var(--checker-alt) 25%,
+    var(--checker-base) 0 50%,
+    var(--checker-alt) 0 75%,
+    var(--checker-base) 0
+  );
+  background-size: 16px 16px;
+}
+.image-diff__layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  pointer-events: none;
+  image-orientation: none;
+}
+.image-diff__split-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--image-diff-sash-size);
+  transform: translateX(-50%);
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.image-diff__split-handle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--image-diff-separator);
+  pointer-events: none;
+}
+.image-diff__split-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--image-diff-sash-hover-size) / 2);
+  width: var(--image-diff-sash-hover-size);
+  background: transparent;
+  pointer-events: none;
+  transition: background-color 0.1s ease-out;
+}
+.image-diff__split-handle:hover::after,
+.image-diff__split-handle--active::after,
+.image-diff__split-handle:focus-visible::after {
+  background: var(--image-diff-sash-active);
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-diff__split-handle::after {
+    transition: none;
+  }
+}
+.image-diff__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--vscode-spacing-size160, 16px);
+  padding: var(--vscode-spacing-size80, 8px) var(--image-diff-gutter);
+  font-size: 0.92em;
+}
+.image-diff__hint {
+  color: var(--vscode-descriptionForeground, CanvasText);
+}
+@media (max-width: 900px) {
+  .image-diff__toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .image-diff__mode-switch,
+  .image-diff__tools {
+    grid-column: 1;
+  }
+}
+@media (max-width: 650px) {
+  .image-diff__hint {
+    display: none;
+  }
+}
