@@ -96,6 +96,8 @@ Press **F5** in VS Code to open an Extension Development Host. Then select **Com
 
 `npm run watch` watches the TypeScript bundles and imported HTML template.
 
+Dependabot checks npm and GitHub Actions monthly, with a three-day cooldown after a release. PRs are assigned to `RomiC` and labelled `dependencies` and `dx`, matching the other projects. It does not update `@types/vscode`: `vsce` rejects types newer than `engines.vscode`, so bump both by hand with a minimum VS Code change.
+
 After you change CSS, run `npm run build` again.
 
 The build uses **tsdown** for the CommonJS extension host and IIFE webview. The **oxlint** and **oxfmt** configs use [RomiC/rsql-builder](https://github.com/RomiC/rsql-builder) as a base. The boolean-cast option follows the installed oxlint API. Node uses its built-in TypeScript support and `node:test` to run the unit tests. This project does not use `tsx`.
