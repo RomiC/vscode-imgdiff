@@ -4,4 +4,6 @@ dist/test/**
 !node_modules/**
 !package.json
 !README.md
+!CHANGELOG.md
 !LICENSE
+!logo.png
