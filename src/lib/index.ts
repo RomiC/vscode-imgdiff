@@ -1,0 +1,12 @@
+export { ImgDiffComparisonView } from './comparisonView';
+export { ImgDiffConfig } from './config';
+export { ImgDiffEditorWatcher } from './editorWatcher';
+export { ComparisonKind, ImgDiffGit } from './git';
+export { ImgDiffOutput } from './output';
+export { ImgDiffEditorsPairing } from './editorsPairing';
+export type { ImgDiffPair } from './editorsPairing';
+export { ImgDiffPairOrdered } from './pairOrdered';
+export type { ImgDiffOrderedPanes } from './pairOrdered';
+export { ImgDiffPreviewView } from './previewView';
+export { ImgDiffResource } from './resource';
+export { ImgDiffView } from './view';
