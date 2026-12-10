@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Publish the platform packages one after another. Parallel uploads of the same version left only one target on the Marketplace, so macOS and Windows users saw "extension is not available for this platform".
+
 ## 1.0.0
 
 First release.
