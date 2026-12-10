@@ -1,14 +1,30 @@
 {
   "name": "vscode-imgdiff",
   "displayName": "ImgDiff",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Image comparisons with side-by-side, blend, split and transparent pixel-diff views.",
   "categories": [
     "Other",
     "Visualization"
   ],
+  "keywords": [
+    "compare",
+    "diff",
+    "git",
+    "image",
+    "screenshot",
+    "visual regression"
+  ],
+  "homepage": "https://github.com/RomiC/vscode-imgdiff#readme",
+  "bugs": {
+    "url": "https://github.com/RomiC/vscode-imgdiff/issues"
+  },
   "license": "MIT",
-  "publisher": "local-dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RomiC/vscode-imgdiff"
+  },
+  "publisher": "RomiC",
   "type": "module",
   "main": "./dist/host/extension.cjs",
   "scripts": {
@@ -36,10 +52,10 @@
     "@types/mocha": "10.0.10",
     "@types/node": "22.20.5",
     "@types/pngjs": "6.0.5",
-    "@types/vscode": "1.144.0",
+    "@types/vscode": "1.90.0",
     "@vscode/test-cli": "0.0.15",
     "@vscode/test-electron": "3.1.0",
-    "@vscode/vsce": "3.9.2",
+    "@vscode/vsce": "4.1.1",
     "oxfmt": "0.75.0",
     "oxlint": "1.90.0",
     "pngjs": "7.0.0",
@@ -131,6 +147,7 @@
   "extensionKind": [
     "workspace"
   ],
+  "icon": "logo.png",
   "engines": {
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
     "vscode": "^1.90.0"

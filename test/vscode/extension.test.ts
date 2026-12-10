@@ -1,8 +1,7 @@
 /* oxlint-disable eslint/no-await-in-loop -- Editor state polling must wait between checks. */
 import { strict } from 'node:assert';
 import * as vscode from 'vscode';
-
-const EXTENSION_ID = 'local-dev.vscode-imgdiff';
+import { extensionUnderTest } from './helpers/extension.ts';
 
 function tabs() {
   return vscode.window.tabGroups.all.flatMap((group) => group.tabs);
@@ -70,7 +69,7 @@ suite('ImgDiff extension', () => {
 
     file = vscode.Uri.joinPath(root, 'assets/logo.png');
     other = vscode.Uri.joinPath(root, 'assets/other.png');
-    await vscode.extensions.getExtension(EXTENSION_ID)?.activate();
+    await extensionUnderTest().activate();
     await vscode.extensions.getExtension('vscode.git')?.activate();
 
     // Wait until the Git file system provider serves the committed revision, so the diff is not resolved natively.

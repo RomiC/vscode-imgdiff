@@ -1,5 +1,7 @@
 # ImgDiff
 
+> Create by AI 🤖, designed and reviewed by human 👨‍💻.
+
 A VS Code extension for image comparison with `odiff-bin`.
 
 ## Views
@@ -16,6 +18,24 @@ Use arrow keys on a focused viewport to pan. Use `+` or `-` to zoom. Use `0` to 
 ImgDiff accepts PNG, JPEG, and WebP images. If image sizes differ, the webview centers them on a shared canvas. The Canvas API adds transparent pixels without a scale change. ImgDiff shows an information notification when it compares images of different sizes. The `odiff-bin` library creates the diff mask and statistics.
 
 The `odiff-bin` alpha compositing can compare transparent and opaque white pixels as equal. Identical images produce an empty transparent canvas in Pixel-diff mode. Only Pixel-diff shows the checkerboard background. VS Code toast notifications show errors. The webview does not show an error banner.
+
+## Screenshots
+
+Side-by-side:
+
+![Side-by-side mode](docs/screenshots/side-by-side-mode.webp)
+
+Blend:
+
+![Blend mode](docs/screenshots/blend-mode.webp)
+
+Split:
+
+![Split mode](docs/screenshots/split-mode.webp)
+
+Pixel-diff:
+
+![Pixel-diff mode](docs/screenshots/pixel-diff-mode.webp)
 
 ## Open a comparison
 
@@ -164,21 +184,29 @@ Baseline file names have no platform suffix. CI does not update baselines; a mis
 
 ## Local VSIX
 
-Native binaries vary by platform.
-
-Build on the target platform. Package on the target platform. Do not install a macOS package on Linux or Windows.
+Native binaries vary by platform. `odiff-bin` installs one `@odiff/*` package per platform, so package on the target platform.
 
 For Apple Silicon:
 
 ```sh
-npm run package -- --target darwin-arm64
-code --install-extension ./vscode-imgdiff-0.0.1@darwin-arm64.vsix
+npm run package -- --target darwin-arm64 -o vscode-imgdiff-darwin-arm64.vsix
+code --install-extension ./vscode-imgdiff-darwin-arm64.vsix
 ```
 
-For a different platform, use its VS Code target, such as `darwin-x64`, `linux-x64`, or `win32-x64`.
+For a different platform, use its VS Code target, such as `darwin-x64`, `linux-x64`, `linux-arm64`, or `win32-x64`. Reload VS Code after you install the package.
 
-Reload VS Code after you install the package.
+## Publishing
 
-The local publisher is `local-dev`. These commands do not publish the package.
+Releases are published from GitHub. Create a release whose tag matches the version, for example `v1.0.0` for `"version": "1.0.0"` in `package.json`. The `publish.yml` workflow then builds one VSIX per target, publishes it to the Marketplace, and attaches it to the release.
+
+Targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, and `win32-x64`. Each target runs on a matching runner, because the VSIX must contain that platform's `@odiff` binary.
+
+Publishing uses Marketplace **Trusted Publishing** with OpenID Connect, so no PAT is stored. Create the policy once:
+
+1. Open the publisher management page and select the `RomiC` publisher.
+2. Select **Trusted Publishing** and create a policy.
+3. Enter repository owner `RomiC`, repository `vscode-imgdiff`, workflow `publish.yml`, and leave environment empty.
+
+The first successful token exchange activates the policy. The workflow requests an OIDC token through `id-token: write` and publishes with `vsce publish --oidc`.
 
 See [the design notes](docs/design.md) for implementation decisions and trade-offs.

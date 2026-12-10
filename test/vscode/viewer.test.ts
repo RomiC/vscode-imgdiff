@@ -2,9 +2,8 @@
 import { strict as assert } from 'node:assert';
 import type { Browser } from '@playwright/test';
 import * as vscode from 'vscode';
+import { extensionUnderTest } from './helpers/extension.ts';
 import { comparisonFrame, connect, previewFrame, setMode } from './helpers/screenshot.ts';
-
-const EXTENSION_ID = 'local-dev.vscode-imgdiff';
 
 const modes = [
   { label: 'Side-by-side', value: 'side-by-side' },
@@ -36,10 +35,9 @@ suite('ImgDiff viewer', () => {
   }
 
   suiteSetup(async () => {
-    const extension = vscode.extensions.getExtension(EXTENSION_ID);
+    const extension = extensionUnderTest();
     const workspace = vscode.workspace.workspaceFolders?.[0]?.uri;
 
-    assert.ok(extension, 'The ImgDiff extension must load');
     assert.ok(workspace, 'The test workspace must be open');
 
     file = vscode.Uri.joinPath(workspace, 'assets/logo.png');

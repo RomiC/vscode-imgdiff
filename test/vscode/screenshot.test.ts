@@ -4,9 +4,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Browser } from '@playwright/test';
 import * as vscode from 'vscode';
+import { extensionUnderTest } from './helpers/extension.ts';
 import { captureStable, comparisonFrame, connect, expectScreenshot, setMode } from './helpers/screenshot.ts';
-
-const EXTENSION_ID = 'local-dev.vscode-imgdiff';
 
 const modes = [
   { label: 'Side-by-side', value: 'side-by-side' },
@@ -21,10 +20,9 @@ suite('ImgDiff screenshots', () => {
   let browser: Browser | undefined;
 
   suiteSetup(async () => {
-    const extension = vscode.extensions.getExtension(EXTENSION_ID);
+    const extension = extensionUnderTest();
     const workspace = vscode.workspace.workspaceFolders?.[0]?.uri;
 
-    assert.ok(extension, 'The ImgDiff extension must load');
     assert.ok(workspace, 'The test workspace must be open');
 
     root = extension.extensionPath;

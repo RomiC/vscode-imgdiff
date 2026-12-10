@@ -1,0 +1,45 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: darwin-arm64
+          - os: macos-13
+            target: darwin-x64
+          - os: ubuntu-24.04
+            target: linux-x64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+          - os: windows-latest
+            target: win32-x64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.3"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Package
+        run: npm run package -- --target ${{ matrix.target }} -o vscode-imgdiff-${{ matrix.target }}.vsix
+      - name: Publish to the Marketplace
+        run: npx vsce publish --oidc --packagePath vscode-imgdiff-${{ matrix.target }}.vsix --target ${{ matrix.target }}
+      - name: Attach the VSIX to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" vscode-imgdiff-${{ matrix.target }}.vsix --clobber
