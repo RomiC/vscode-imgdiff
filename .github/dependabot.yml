@@ -34,3 +34,7 @@ updates:
     ignore:
       # vsce rejects @types/vscode newer than engines.vscode. Bump both by hand with a minimum VS Code change.
       - dependency-name: "@types/vscode"
+      # Types must describe the minimum Node line (22.18), not the newest one.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
