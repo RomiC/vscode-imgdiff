@@ -195,13 +195,13 @@ npm run package -- --target darwin-arm64 -o vscode-imgdiff-darwin-arm64.vsix
 code --install-extension ./vscode-imgdiff-darwin-arm64.vsix
 ```
 
-For a different platform, use its VS Code target, such as `darwin-x64`, `linux-x64`, `linux-arm64`, or `win32-x64`. Reload VS Code after you install the package.
+For a different platform, use its VS Code target, such as `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`, or `win32-arm64`. Reload VS Code after you install the package.
 
 ## Publishing
 
 Releases are published from GitHub. Create a release whose tag matches the version, for example `v1.0.0` for `"version": "1.0.0"` in `package.json`. The `publish.yml` workflow then builds one VSIX per target, publishes it to the Marketplace, and attaches it to the release.
 
-Targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, and `win32-x64`. Each target runs on a matching runner, because the VSIX must contain that platform's `@odiff` binary.
+Targets: `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`, `win32-x64`, and `win32-arm64`. Each target runs on a matching runner, because the VSIX must contain that platform's `@odiff` binary. `win32-arm64` uses the `windows-11-arm` runner.
 
 Publishing uses Marketplace **Trusted Publishing** with OpenID Connect, so no PAT is stored. Create the policy once:
 

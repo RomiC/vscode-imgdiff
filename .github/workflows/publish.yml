@@ -28,6 +28,8 @@ jobs:
             target: linux-arm64
           - os: windows-latest
             target: win32-x64
+          - os: windows-11-arm
+            target: win32-arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -39,7 +41,7 @@ jobs:
       - name: Package
         run: npm run package -- --target ${{ matrix.target }} -o vscode-imgdiff-${{ matrix.target }}.vsix
       - name: Publish to the Marketplace
-        run: npx vsce publish --oidc --packagePath vscode-imgdiff-${{ matrix.target }}.vsix
+        run: npx vsce publish --oidc --skip-duplicate --packagePath vscode-imgdiff-${{ matrix.target }}.vsix
       - name: Attach the VSIX to the release
         shell: bash
         env:
