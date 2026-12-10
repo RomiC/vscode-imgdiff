@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Add the Windows ARM64 package for VS Code on Windows on Arm.
+- Attach the VSIX files to the GitHub release.
+
 ## 1.0.1
 
 - Publish the platform packages one after another. Parallel uploads of the same version left only one target on the Marketplace, so macOS and Windows users saw "extension is not available for this platform".
