@@ -16,9 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             target: darwin-arm64
-          - os: macos-13
+          - os: macos-15-intel
             target: darwin-x64
           - os: ubuntu-24.04
             target: linux-x64
@@ -37,7 +37,7 @@ jobs:
       - name: Package
         run: npm run package -- --target ${{ matrix.target }} -o vscode-imgdiff-${{ matrix.target }}.vsix
       - name: Publish to the Marketplace
-        run: npx vsce publish --oidc --packagePath vscode-imgdiff-${{ matrix.target }}.vsix --target ${{ matrix.target }}
+        run: npx vsce publish --oidc --packagePath vscode-imgdiff-${{ matrix.target }}.vsix
       - name: Attach the VSIX to the release
         shell: bash
         env:
