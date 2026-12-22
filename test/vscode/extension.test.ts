@@ -155,6 +155,55 @@ suite('ImgDiff extension', () => {
     }
   });
 
+  test('reuses concurrent SCM command comparisons', async () => {
+    const state = { leftUri: gitUri('~'), rightUri: file };
+
+    await Promise.all([
+      vscode.commands.executeCommand('imgdiff.compare', state),
+      vscode.commands.executeCommand('imgdiff.compare', state)
+    ]);
+    await waitFor(() => comparisonTabs().length === 1);
+    await delay(500);
+    strict.equal(comparisonTabs().length, 1);
+  });
+
+  test('reuses a commit comparison and opens it again after it closes', async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+
+    execFileSync('git', ['add', 'assets/logo.png'], { cwd: root });
+    execFileSync('git', ['commit', '-m', 'Change image'], { cwd: root });
+    const before = execFileSync('git', ['rev-parse', 'HEAD~1'], { cwd: root, encoding: 'utf8' }).trim();
+    const after = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    execFileSync('git', ['commit', '--allow-empty', '-m', 'Advance HEAD'], { cwd: root });
+
+    try {
+      const open = () => vscode.commands.executeCommand('vscode.diff', gitUri(before), gitUri(after), 'Commit diff');
+
+      await openDiff(open, () => comparisonTabs().length === 1 && tabs().length === 1);
+      const original = comparisonTabs()[0];
+      strict.equal(original.label, `logo.png (${before.slice(0, 7)} ↔ ${after.slice(0, 7)})`);
+      await vscode.commands.executeCommand('vscode.open', gitUri(before), { preview: false });
+      const otherRevision = other.with({ scheme: 'git', query: JSON.stringify({ path: other.fsPath, ref: before }) });
+      await vscode.commands.executeCommand('vscode.open', otherRevision, { preview: false });
+      await open();
+      await waitFor(() => comparisonTabs().length === 1 && original.isActive && tabs().length === 3);
+      strict.equal(comparisonTabs()[0], original);
+
+      await openDiff(
+        () => vscode.commands.executeCommand('vscode.diff', gitUri(before), file, 'Working-tree diff'),
+        () => comparisonTabs().length === 2
+      );
+      strict.equal(comparisonTabs().length, 2, 'Different resource pairs have separate panels');
+
+      await vscode.window.tabGroups.close(original);
+      await open();
+      await waitFor(() => comparisonTabs().length === 2 && !tabs().includes(original));
+      strict.ok(!comparisonTabs().includes(original), 'A closed comparison is created again');
+    } finally {
+      execFileSync('git', ['reset', '--mixed', 'HEAD~2'], { cwd: root });
+    }
+  });
+
   test('shows a revision in a single-image preview tab title', async () => {
     await vscode.commands.executeCommand('vscode.openWith', file, 'imgdiff.image');
     await waitFor(() => tabs().some((tab) => tab.label === 'logo.png (Working tree)'));

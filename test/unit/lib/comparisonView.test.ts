@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { imagePng } from '../../vscode/fixtures/images.mjs';
 import { loadVscodeModule } from '../helpers/loadModule.ts';
@@ -169,13 +170,58 @@ describe('comparisonView', () => {
     });
   });
 
-  describe('initial title', () => {
-    test('shows the pair title before revision resolution completes', () => {
-      const { create, panes, panels } = fixture(async () => true);
+  describe('factory', () => {
+    test('closes the native diff immediately and shows the initial pair title', () => {
+      const closed: unknown[] = [];
+      const { create, panes, panels } = fixture((tab, preserveFocus) => {
+        assert.equal(preserveFocus, true);
+        closed.push(tab);
+        return new Promise<boolean>(() => {});
+      });
+      const originalTab = {};
+
+      create(panes, originalTab);
+
+      assert.deepEqual(closed, [originalTab]);
+      assert.equal(panels[0].title, 'old.png ↔ new.png (2fa6cde ↔ 63c2e96)');
+    });
+
+    test('reuses the comparison and closes the new native diff', () => {
+      const closed: unknown[] = [];
+      const { create, panes, panels } = fixture(async (tab) => {
+        closed.push(tab);
+        return true;
+      });
+      const firstTab = {};
+      const secondTab = {};
+      const first = create(panes, firstTab);
+      const second = create(panes, secondTab);
+
+      assert.equal(second, first);
+      assert.equal(panels.length, 1);
+      assert.equal(panels[0].revealCount, 1);
+      assert.deepEqual(closed, [firstTab, secondTab]);
+    });
+
+    test('does not close a tab for a comparison opened without a native diff', () => {
+      const closed: unknown[] = [];
+      const { create, panes } = fixture(async (tab) => {
+        closed.push(tab);
+        return true;
+      });
 
       create(panes);
+      assert.deepEqual(closed, []);
+    });
 
-      assert.equal(panels[0].title, 'old.png ↔ new.png (2fa6cde ↔ 63c2e96)');
+    test('logs a failed close request', async () => {
+      const { create, panes, messages } = fixture(async () => {
+        throw new Error('Temporary error');
+      });
+
+      create(panes, {});
+      await setImmediate();
+      assert.deepEqual(messages, ['could not close the native diff tab: Error: Temporary error']);
     });
   });
 });
