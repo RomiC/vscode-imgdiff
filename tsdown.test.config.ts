@@ -16,7 +16,7 @@ export default defineConfig([
   },
   {
     name: 'library-tests',
-    entry: ['src/lib/config.ts', 'src/lib/image.ts'],
+    entry: ['src/lib/config.ts', 'src/lib/image.ts', 'src/lib/git.ts'],
     outDir: 'dist/test/lib',
     platform: 'node',
     format: 'cjs',
