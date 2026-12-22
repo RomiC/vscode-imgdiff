@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Reuse an open comparison tab for the same image revisions instead of a duplicate tab.
+- Show Git revisions in comparison titles, preview titles, and image captions.
+
 ## 1.0.2
 
 - Add the Windows ARM64 package for VS Code on Windows on Arm.

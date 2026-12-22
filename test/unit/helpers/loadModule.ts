@@ -21,6 +21,7 @@ export function loadVscodeModule<T>(path: URL, vscodeApi: unknown, cache = new M
   runInNewContext(readFileSync(path, 'utf8'), {
     module,
     exports: module.exports,
+    Buffer,
     require: (id: string) => {
       if (id === 'vscode') {
         return vscodeApi;

@@ -73,10 +73,30 @@ export class ImgDiffGit {
         return null;
       }
 
-      return repository.state.HEAD?.commit ?? (await repository.getCommit('HEAD')).hash ?? null;
+      return (await repository.getCommit('HEAD')).hash ?? null;
     } catch (err: unknown) {
       this.output.appendLine(`failed to get HEAD hash for "${resource.path}": ${(err as Error).message}`);
       return null;
+    }
+  }
+
+  async getTitleRef(resource: ImgDiffResource): Promise<string> {
+    try {
+      if (resource.ref === '~') {
+        const repository = this.getRepository(resource);
+        const staged = repository?.state.indexChanges.some((change) =>
+          [change.uri, change.originalUri, change.renameUri].some((uri) => uri?.fsPath === resource.osPath)
+        );
+
+        return staged ? 'Staged' : 'HEAD';
+      }
+
+      const headHash = resource.ref && OBJECT_NAME_REGEX.test(resource.ref) ? await this.getHeadHash(resource) : null;
+
+      return this.getDisplayRef(resource, headHash);
+    } catch (error: unknown) {
+      this.output.appendLine(`failed to resolve revision for "${resource.path}": ${String(error)}`);
+      return this.getDisplayRef(resource, null);
     }
   }
 

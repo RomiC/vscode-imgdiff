@@ -1,5 +1,6 @@
 /* oxlint-disable eslint/no-await-in-loop -- CDP polling must wait between checks. */
 import { strict as assert } from 'node:assert';
+import { execFileSync } from 'node:child_process';
 import type { Browser } from '@playwright/test';
 import * as vscode from 'vscode';
 import { extensionUnderTest } from './helpers/extension.ts';
@@ -109,6 +110,42 @@ suite('ImgDiff viewer', () => {
 
     assert.ok(state.inactiveLayouts >= 3, 'Every colour layout is inactive');
     assert.equal(state.diffVisible, true);
+  });
+
+  test('uses the same revisions in the tab and pane labels', async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const initial = await vscode.workspace.fs.readFile(file);
+    const git = vscode.extensions.getExtension('vscode.git')!.exports.getAPI(1);
+    let repository = git.getRepository(file);
+
+    for (let attempt = 0; !repository && attempt < 100; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      repository = git.getRepository(file);
+    }
+
+    assert.ok(repository, 'The Git repository must be open');
+    execFileSync('git', ['add', 'assets/logo.png'], { cwd: root });
+
+    try {
+      const head = execFileSync('git', ['show', 'HEAD:assets/logo.png'], { cwd: root });
+      await vscode.workspace.fs.writeFile(file, head);
+      await repository.status();
+      const frame = await open();
+      await setMode(frame, 'Side-by-side', 'side-by-side');
+      const tab = vscode.window.tabGroups.all
+        .flatMap((group) => group.tabs)
+        .find(
+          (item) => item.input instanceof vscode.TabInputWebview && item.input.viewType.endsWith('imgdiff.comparison')
+        );
+
+      assert.equal(tab?.label, 'logo.png (Staged ↔ Working tree)');
+      assert.match(await frame.locator('#before-label').innerText(), /^Before · Staged · assets\/logo\.png/);
+      assert.match(await frame.locator('#after-label').innerText(), /^After · Working tree · assets\/logo\.png/);
+    } finally {
+      execFileSync('git', ['reset', 'HEAD', '--', 'assets/logo.png'], { cwd: root });
+      await vscode.workspace.fs.writeFile(file, initial);
+      await repository.status();
+    }
   });
 
   test('shows a single image preview for the imgdiff.image editor', async () => {

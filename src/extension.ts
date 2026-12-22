@@ -16,7 +16,7 @@ export async function activate(context: vscode.ExtensionContext) {
   const config = new ImgDiffConfig();
   const git = await ImgDiffGit.activate(output);
   const diffPairing = new ImgDiffEditorsPairing(output.createOutputModule('pairing'));
-  const customEditorProvider = new ImgDiffCustomEditorProvider(context, config, output, diffPairing);
+  const customEditorProvider = new ImgDiffCustomEditorProvider(context, config, output, diffPairing, git);
   const createComparisonView = ImgDiffComparisonView.createFactory(context, config, output, git);
   const compareCommandProvider = new ImgDiffCompareCommandProvider(git, createComparisonView, output);
 
