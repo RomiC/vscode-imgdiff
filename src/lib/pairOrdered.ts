@@ -1,15 +1,5 @@
-import { workspace } from 'vscode';
 import type { ImgDiffGit, ImgDiffPair, ImgDiffOutput, ImgDiffResource } from './';
-
-export interface ImgDiffPane {
-  resource: ImgDiffResource;
-  label?: string;
-}
-
-export interface ImgDiffOrderedPanes {
-  before: ImgDiffPane;
-  after: ImgDiffPane;
-}
+import { ImgDiffOrderedPanes } from './orderedPanes';
 
 export class ImgDiffPairOrdered {
   private ordered: Promise<ImgDiffOrderedPanes>;
@@ -29,9 +19,7 @@ export class ImgDiffPairOrdered {
       (await this.orderGitHistoryImagePair(first, second)) ??
       this.getDiscoveryOrderPair(first, second);
 
-    await this.setLabels(orderedPair);
-
-    this.output.appendLine(`order: "${orderedPair.before.label}" -> "${orderedPair.after.label}"`);
+    this.output.appendLine(`order: "${orderedPair.before}" -> "${orderedPair.after}"`);
 
     return orderedPair;
   }
@@ -129,39 +117,7 @@ export class ImgDiffPairOrdered {
   }
 
   private getOrderedPair(before: ImgDiffResource, after: ImgDiffResource): ImgDiffOrderedPanes {
-    return {
-      before: {
-        resource: before
-      },
-      after: {
-        resource: after
-      }
-    };
-  }
-
-  private async setLabels(orderedPanes: ImgDiffOrderedPanes): Promise<void> {
-    const { before, after } = orderedPanes;
-    const headHash = await this.git.getHeadHash(before.resource);
-
-    const beforeLabel = this.getRevisionLabel(before.resource, this.getDisplayPath(before.resource), headHash);
-    const afterLabel = this.getRevisionLabel(after.resource, this.getDisplayPath(after.resource), headHash);
-
-    before.label = beforeLabel;
-    after.label = afterLabel;
-  }
-
-  private getDisplayPath(resource: ImgDiffResource): string {
-    return workspace.asRelativePath(resource.path, false);
-  }
-
-  private getRevisionLabel(resource: ImgDiffResource, displayPath: string, headHash: string | null): string {
-    const path = displayPath ?? resource.path;
-
-    if (!resource.isGit) {
-      return `Working tree · ${path}`;
-    }
-
-    return `${this.git.getDisplayRef(resource, headHash)} · ${displayPath}`;
+    return new ImgDiffOrderedPanes(before, after, this.git);
   }
 
   static create(pair: ImgDiffPair, git: ImgDiffGit, output: ImgDiffOutput): ImgDiffPairOrdered {

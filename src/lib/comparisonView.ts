@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { basename } from 'node:path';
 import { ViewColumn, window, workspace } from 'vscode';
 import type { ExtensionContext, Tab } from 'vscode';
 import type { Comparison, WebviewToHostMessage } from '../protocol';
@@ -9,7 +8,7 @@ import { ImgDiffFileWatcher } from './fileWatcher';
 import type { ImgDiffGit } from './git';
 import { ImgDiffImage } from './image';
 import type { ImgDiffOutput } from './output';
-import type { ImgDiffOrderedPanes } from './pairOrdered';
+import type { ImgDiffOrderedPanes } from './orderedPanes';
 import { ImgDiffView } from './view';
 
 const REFRESH_DELAY = 2000;
@@ -67,7 +66,8 @@ export class ImgDiffComparisonView extends ImgDiffView {
   open(orderedPanes: ImgDiffOrderedPanes, originalTab?: Tab): void {
     this.panes = orderedPanes;
     this.originalTab = originalTab;
-    this.init(this.getTitle(orderedPanes));
+    this.init(orderedPanes.getInitialTitle());
+    void this.updateTitle(orderedPanes);
     this.watchSources(orderedPanes);
     this.onDispose(
       this.panel.onDidChangeViewState((event) => {
@@ -126,9 +126,15 @@ export class ImgDiffComparisonView extends ImgDiffView {
         antialiasing: this.config.antialiasing,
         diffColor: this.config.diffColor
       };
-      const [before, after] = await Promise.all([panes.before.resource.getData(), panes.after.resource.getData()]);
-      const beforeLabel = panes.before.label ?? panes.before.resource.path;
-      const afterLabel = panes.after.label ?? panes.after.resource.path;
+      void this.updateTitle(panes);
+      const [before, after, beforeRef, afterRef] = await Promise.all([
+        panes.before.getData(),
+        panes.after.getData(),
+        this.git.getTitleRef(panes.before),
+        this.git.getTitleRef(panes.after)
+      ]);
+      const beforeLabel = `${beforeRef} · ${workspace.asRelativePath(panes.before.path, false)}`;
+      const afterLabel = `${afterRef} · ${workspace.asRelativePath(panes.after.path, false)}`;
       const key = JSON.stringify([
         createHash('sha256').update(before).digest('hex'),
         createHash('sha256').update(after).digest('hex'),
@@ -136,6 +142,10 @@ export class ImgDiffComparisonView extends ImgDiffView {
         beforeLabel,
         afterLabel
       ]);
+
+      if (this.isDisposed || !this.webviewReady) {
+        return;
+      }
 
       if (!force && !this.lastError && key === this.lastComparisonKey) {
         return;
@@ -190,9 +200,7 @@ export class ImgDiffComparisonView extends ImgDiffView {
   }
 
   private watchSources(panes: ImgDiffOrderedPanes) {
-    for (const pane of [panes.before, panes.after]) {
-      const resource = pane.resource;
-
+    for (const resource of [panes.before, panes.after]) {
       if (resource.isFile) {
         this.onDispose(new ImgDiffFileWatcher(resource.uri, () => this.scheduleRefresh()));
         continue;
@@ -216,12 +224,17 @@ export class ImgDiffComparisonView extends ImgDiffView {
   }
 
   private scheduleRefresh() {
+    this.panes?.invalidateTitle();
+
     if (this.refreshTimer) {
       return;
     }
 
     this.refreshTimer = setTimeout(() => {
       this.refreshTimer = undefined;
+      if (this.panes) {
+        void this.updateTitle(this.panes);
+      }
       void this.refresh();
     }, REFRESH_DELAY);
   }
@@ -234,7 +247,7 @@ export class ImgDiffComparisonView extends ImgDiffView {
   private reportError(message: string) {
     const panes = this.panes;
 
-    this.output.appendLine(panes ? `${panes.before.resource.uri} ↔ ${panes.after.resource.uri}: ${message}` : message);
+    this.output.appendLine(panes ? `${panes.before.uri} ↔ ${panes.after.uri}: ${message}` : message);
     this.post({ type: 'error', message });
 
     if (this.lastError !== message) {
@@ -255,12 +268,17 @@ export class ImgDiffComparisonView extends ImgDiffView {
     });
   }
 
-  private getTitle(orderedPanes: ImgDiffOrderedPanes): string {
-    const {
-      before: { resource: beforeResource },
-      after: { resource: afterResource }
-    } = orderedPanes;
+  private async updateTitle(panes: ImgDiffOrderedPanes) {
+    const titlePromise = panes.getTitle();
 
-    return `${basename(beforeResource.path)} ↔ ${basename(afterResource.path)}`;
+    try {
+      const title = await titlePromise;
+
+      if (!this.isDisposed && titlePromise === panes.getTitle()) {
+        this.panel.title = title;
+      }
+    } catch (error) {
+      this.output.appendLine(`could not calculate the comparison title: ${String(error)}`);
+    }
   }
 }

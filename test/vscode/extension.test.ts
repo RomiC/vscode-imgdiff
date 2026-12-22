@@ -1,5 +1,6 @@
 /* oxlint-disable eslint/no-await-in-loop -- Editor state polling must wait between checks. */
 import { strict } from 'node:assert';
+import { execFileSync } from 'node:child_process';
 import * as vscode from 'vscode';
 import { extensionUnderTest } from './helpers/extension.ts';
 
@@ -107,6 +108,7 @@ suite('ImgDiff extension', () => {
 
     await waitFor(() => comparisonTabs().length === 1 && tabs().length === 1);
     strict.equal(tabs().length, 1, 'The comparison replaces every other tab');
+    await waitFor(() => comparisonTabs()[0].label === 'logo.png (HEAD ↔ Working tree)');
   });
 
   test('keeps a two-file diff as two previews without a comparison', async () => {
@@ -128,6 +130,38 @@ suite('ImgDiff extension', () => {
     );
 
     strict.equal(tabs().length, 1, 'The native diff closes after the comparison opens');
+  });
+
+  test('titles staged and unstaged comparisons from their actual revisions', async () => {
+    const root = vscode.workspace.workspaceFolders![0].uri.fsPath;
+    const git = vscode.extensions.getExtension('vscode.git')!.exports.getAPI(1);
+    const repository = git.getRepository(file);
+
+    strict.ok(repository, 'The Git repository must be open');
+    execFileSync('git', ['add', 'assets/logo.png'], { cwd: root });
+
+    try {
+      await waitFor(() => repository.state.indexChanges.length > 0);
+      await vscode.commands.executeCommand('imgdiff.compare', { leftUri: gitUri('HEAD'), rightUri: gitUri('') });
+      await waitFor(() => comparisonTabs().length === 1 && comparisonTabs()[0].label === 'logo.png (HEAD ↔ Staged)');
+      await closeTabs();
+
+      await vscode.commands.executeCommand('imgdiff.compare', { leftUri: gitUri('~'), rightUri: file });
+      await waitFor(
+        () => comparisonTabs().length === 1 && comparisonTabs()[0].label === 'logo.png (Staged ↔ Working tree)'
+      );
+    } finally {
+      execFileSync('git', ['reset', 'HEAD', '--', 'assets/logo.png'], { cwd: root });
+    }
+  });
+
+  test('shows a revision in a single-image preview tab title', async () => {
+    await vscode.commands.executeCommand('vscode.openWith', file, 'imgdiff.image');
+    await waitFor(() => tabs().some((tab) => tab.label === 'logo.png (Working tree)'));
+    await closeTabs();
+
+    await vscode.commands.executeCommand('vscode.openWith', gitUri('HEAD'), 'imgdiff.image');
+    await waitFor(() => tabs().some((tab) => tab.label === 'logo.png (HEAD)'));
   });
 
   test('keeps a single image native even with a diff association', async () => {
