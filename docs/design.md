@@ -80,7 +80,7 @@ For a custom diff, Git revision roles identify staged and working-tree pairs. Fo
 
 Node tests use the real `odiff` binary. They also examine preparation correlation and cancellation.
 
-The end-to-end suite runs inside a real VS Code workbench through `@vscode/test-cli`. A CDP connection lets the tests read and drive the comparison webview: default mode, active mode button, zoom across mode switches, pixel-diff layout, preview mode, and screenshot capture.
+The end-to-end suite runs inside a real VS Code workbench through `@vscode/test-cli`. A CDP connection lets the tests read and drive the comparison webview: default mode, active mode button, zoom across mode switches, pixel-diff layout, preview mode, and screenshot capture. `.vscode-test.mjs` sets `PLAYWRIGHT_SKIP_NAVIGATION_CHECK=1` because VS Code webview targets can keep a pending navigation after the frame has rendered, which Playwright 1.66+ waits on before actions.
 
 The VS Code regression test runs in the same container with `@vscode/test-cli`. `.vscode-test.mjs` generates a repository with one committed image and one unstaged change, sets it as the workspace, and passes the Mocha options. The tests run inside the extension host and use the `vscode` API and CDP: they check command registration, the SCM pair conversion, the association-driven conversion, the native fallbacks for two-file diffs and single images, the default mode, the active mode button, zoom across mode switches, the pixel-diff layout, and the preview pane.
 
