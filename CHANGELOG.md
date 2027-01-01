@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Update `odiff-bin` to 4.5.1.
+- Update development dependencies and keep the VS Code webview tests compatible with Playwright 1.66.
+
 ## 1.0.3
 
 - Reuse an open comparison tab for the same image revisions instead of a duplicate tab.
