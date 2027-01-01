@@ -48,7 +48,7 @@ export class ImgDiffComparisonView extends ImgDiffView {
       let view = views.get(key);
 
       if (view) {
-        view.reveal();
+        view.panel.reveal(view.panel.viewColumn);
       } else {
         view = new ImgDiffComparisonView(context, config, output, git);
         views.set(key, view);
@@ -95,10 +95,6 @@ export class ImgDiffComparisonView extends ImgDiffView {
         }
       })
     );
-  }
-
-  private reveal() {
-    this.panel.reveal(this.panel.viewColumn);
   }
 
   override dispose() {
