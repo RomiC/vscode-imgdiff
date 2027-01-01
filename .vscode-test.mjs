@@ -68,6 +68,10 @@ export default defineConfig({
     ui: 'tdd',
     timeout: 60000
   },
+  env: {
+    // VS Code webview targets keep a pending navigation that Playwright waits on before actions.
+    PLAYWRIGHT_SKIP_NAVIGATION_CHECK: '1'
+  },
   launchArgs: [
     '--disable-workspace-trust',
     '--skip-welcome',

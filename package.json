@@ -48,7 +48,7 @@
     "odiff-bin": "4.5.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@types/mocha": "10.0.10",
     "@types/node": "22.20.8",
     "@types/pngjs": "6.0.5",
