@@ -45,7 +45,7 @@
     "package": "vsce package"
   },
   "dependencies": {
-    "odiff-bin": "4.5.0"
+    "odiff-bin": "4.5.1"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
