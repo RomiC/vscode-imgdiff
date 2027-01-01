@@ -61,7 +61,7 @@
     "pngjs": "7.0.0",
     "tsdown": "0.23.13",
     "typescript": "6.0.3",
-    "unplugin-raw": "0.8.0"
+    "unplugin-raw": "0.8.1"
   },
   "overrides": {
     "serialize-javascript": "7.1.5"
